@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📸 VIBE BOOTH • GenZ Photobooth</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Poppins:wght@400;600;900&display=swap');
+
+        :root {
+            --neon-pink: #FF00FF;
+            --neon-blue: #00FFFF;
+            --neon-green: #39FF14;
+            --bg-dark: #0F0A1F;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0F0A1F, #2A1B4D);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--neon-pink);
+            box-shadow: 0 0 20px var(--neon-pink);
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px var(--neon-pink);
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(3px, -3px); }
+            60% { transform: translate(-2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .camera-panel {
+            flex: 2;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.5);
+            border: 4px solid var(--neon-blue);
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        #canvas {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .overlay-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            height: 85%;
+            border: 8px solid white;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.8);
+            pointer-events: none;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 50;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .btn-capture {
+            background: linear-gradient(45deg, var(--neon-pink), #FF69B4);
+            color: white;
+            font-size: 22px;
+            padding: 18px 50px;
+        }
+
+        .btn:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 0 40px var(--neon-blue);
+        }
+
+        .sidebar {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 2px solid var(--neon-green);
+            overflow-y: auto;
+        }
+
+        .section {
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .section h2 {
+            color: var(--neon-green);
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-align: center;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .stickers {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .sticker {
+            width: 70px;
+            height: 70px;
+            background: #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+
+        .sticker:hover {
+            transform: scale(1.2) rotate(10deg);
+            box-shadow: 0 0 25px var(--neon-pink);
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid var(--neon-blue);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .gallery img {
+            width: 100%;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid var(--neon-pink);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1A0F2E;
+            padding: 20px;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            border: 4px solid var(--neon-pink);
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            font-weight: 900;
+            color: var(--neon-pink);
+            text-shadow: 0 0 40px var(--neon-pink);
+            z-index: 60;
+            display: none;
+        }
+
+        .sparkles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">VIBE BOOTH</div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <button onclick="toggleCamera()" class="btn" style="padding: 8px 20px; font-size: 14px;">📷 Camera</button>
+            <button onclick="clearGallery()" class="btn" style="padding: 8px 20px; font-size: 14px; background: #FF1493;">🗑️ Xóa</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Camera Area -->
+        <div class="camera-panel">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas" width="800" height="600"></canvas>
+            
+            <!-- Frame -->
+            <div class="overlay-container">
+                <div class="frame" id="photo-frame"></div>
+                <div class="sparkles" id="sparkles"></div>
+            </div>
+
+            <!-- Countdown -->
+            <div class="countdown" id="countdown">3</div>
+
+            <!-- Bottom Controls -->
+            <div class="controls">
+                <button onclick="startCapture()" class="btn btn-capture">✨ CHỤP NGAY ✨</button>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Stickers -->
+            <div class="section">
+                <h2>🌟 Sticker Vibe</h2>
+                <div class="stickers" id="sticker-list">
+                    <!-- JS sẽ thêm sticker -->
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="section">
+                <h2>🎨 Filter GenZ</h2>
+                <div class="filters" id="filter-list">
+                    <!-- JS sẽ thêm -->
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            <div class="section">
+                <h2>📸 Khoảnh Khắc Vibe</h2>
+                <div class="gallery" id="gallery"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Edit Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button onclick="closeModal()" style="position: absolute; top: 15px; right: 20px; background: transparent; border: none; font-size: 30px; color: white; cursor: pointer;">×</button>
+            
+            <canvas id="modal-canvas" width="800" height="600" style="max-width: 100%; border-radius: 15px;"></canvas>
+            
+            <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center;">
+                <button onclick="downloadPhoto()" class="btn" style="background: linear-gradient(45deg, #00FF7F, #39FF14);">⬇️ Tải về</button>
+                <button onclick="sharePhoto()" class="btn" style="background: linear-gradient(45deg, #00FFFF, #1E90FF);">🔗 Chia sẻ</button>
+                <button onclick="closeModal()" class="btn" style="background: #FF1493;">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Made with ❤️ for GenZ • VIBE BOOTH 2026
+    </footer>
+
+    <script>
+        // Variables
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let modalCanvas = document.getElementById('modal-canvas');
+        let modalCtx = modalCanvas.getContext('2d');
+        
+        let currentStickers = [];
+        let currentFilter = 'none';
+        let photos = [];
+        let stream = null;
+
+        // Sticker data (sử dụng emoji và một số URL công khai)
+        const stickerOptions = [
+            { emoji: '🌈', name: 'Rainbow' },
+            { emoji: '🦄', name: 'Unicorn' },
+            { emoji: '⭐', name: 'Star' },
+            { emoji: '🔥', name: 'Fire' },
+            { emoji: '🧿', name: 'Evil Eye' },
+            { emoji: '🍒', name: 'Cherry' },
+            { emoji: '🧚', name: 'Fairy' },
+            { emoji: '💖', name: 'Sparkle Heart' },
+            { emoji: '🐱', name: 'Cat' }
+        ];
+
+        // Filters
+        const filters = [
+            { name: 'None', value: 'none' },
+            { name: 'Vivid', value: 'contrast(1.3) saturate(1.8)' },
+            { name: 'Y2K', value: 'sepia(0.3) hue-rotate(340deg)' },
+            { name: 'Cyber', value: 'hue-rotate(200deg) brightness(1.2)' },
+            { name: 'Dreamy', value: 'blur(1px) saturate(1.6)' },
+            { name: 'VHS', value: 'contrast(1.4) brightness(0.9)' }
+        ];
+
+        // Start camera
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "user", width: 800, height: 600 } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                alert("Không thể truy cập camera. Hãy cho phép quyền camera nhé! 📸");
+                console.error(err);
+            }
+        }
+
+        function toggleCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                video.srcObject = null;
+            } else {
+                startCamera();
+            }
+        }
+
+        // Create stickers UI
+        function createStickers() {
+            const container = document.getElementById('sticker-list');
+            container.innerHTML = '';
+            
+            stickerOptions.forEach((sticker, index) => {
+                const div = document.createElement('div');
+                div.className = 'sticker';
+                div.textContent = sticker.emoji;
+                div.title = sticker.name;
+                div.onclick = () => addStickerToPhoto(sticker.emoji);
+                container.appendChild(div);
+            });
+        }
+
+        // Create filters UI
+        function createFilters() {
+            const container = document.getElementById('filter-list');
+            container.innerHTML = '';
+            
+            filters.forEach(filter => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = filter.name;
+                btn.onclick = () => {
+                    currentFilter = filter.value;
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // Add sticker to current photo (will be applied when capturing)
+        function addStickerToPhoto(emoji) {
+            currentStickers.push({
+                emoji: emoji,
+                x: Math.random() * 500 + 100,
+                y: Math.random() * 300 + 100,
+                size: 60 + Math.random() * 40,
+                rotation: Math.random() * 40 - 20
+            });
+            
+            // Visual feedback
+            const sparkle = document.getElementById('sparkles');
+            sparkle.innerHTML = '✨';
+            setTimeout(() => sparkle.innerHTML = '', 800);
+        }
+
+        // Capture photo with countdown
+        async function startCapture() {
+            const countdownEl = document.getElementById('countdown');
+            let count = 3;
+            
+            countdownEl.style.display = 'block';
+            countdownEl.textContent = count;
+            
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                } else {
+                    clearInterval(interval);
+                    countdownEl.style.display = 'none';
+                    capturePhoto();
+                }
+            }, 800);
+        }
+
+        function capturePhoto() {
+            // Draw video to canvas
+            ctx.save();
+            ctx.scale(-1, 1); // Mirror correction
+            ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            // Apply filter
+            if (currentFilter !== 'none') {
+                ctx.filter = currentFilter;
+                ctx.drawImage(canvas, 0, 0);
+                ctx.filter = 'none';
+            }
+
+            // Draw stickers
+            currentStickers.forEach(sticker => {
+                ctx.save();
+                ctx.translate(sticker.x, sticker.y);
+                ctx.rotate(sticker.rotation * Math.PI / 180);
+                ctx.font = `${sticker.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(255, 20, 147, 0.8)';
+                ctx.shadowBlur = 25;
+                ctx.fillText(sticker.emoji, 0, 0);
+                ctx.restore();
+            });
+
+            // Save photo data
+            const dataUrl = canvas.toDataURL('image/png');
+            photos.unshift(dataUrl);
+            
+            // Update gallery
+            updateGallery();
+            
+            // Show modal with captured photo
+            showModal(dataUrl);
+            
+            // Reset stickers
+            currentStickers = [];
+            
+            // Confetti effect
+            launchConfetti();
+        }
+
+        function updateGallery() {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+            
+            photos.slice(0, 6).forEach((photo, index) => {
+                const img = document.createElement('img');
+                img.src = photo;
+                img.onclick = () => showModal(photo);
+                gallery.appendChild(img);
+            });
+        }
+
+        function showModal(dataUrl) {
+            const modal = document.getElementById('modal');
+            modal.style.display = 'flex';
+            
+            const img = new Image();
+            img.onload = () => {
+                modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
+                modalCtx.drawImage(img, 0, 0, modalCanvas.width, modalCanvas.height);
+            };
+            img.src = dataUrl;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function downloadPhoto() {
+            const link = document.createElement('a');
+            link.download = `vibe-booth-${Date.now()}.png`;
+            link.href = modalCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function sharePhoto() {
+            alert("🔥 Trong ứng dụng thật, nút này sẽ mở share sheet (Instagram, TikTok, Zalo...)\n\nBạn đã chụp một khoảnh khắc cực vibe rồi! 💖");
+        }
+
+        function clearGallery() {
+            if (confirm("Xóa hết ảnh trong gallery?")) {
+                photos = [];
+                updateGallery();
+            }
+        }
+
+        // Simple confetti
+        function launchConfetti() {
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const sparkle = document.getElementById('sparkles');
+                    const colors = ['#FF00FF', '#00FFFF', '#39FF14', '#FFFF00'];
+                    sparkle.innerHTML += `<span style="position:absolute; left:${Math.random()*100}%; top:${Math.random()*60}%; font-size:25px; animation: fall ${1 + Math.random()*2}s linear forwards;">${['✨','⭐','💖','🌈'][Math.floor(Math.random()*4)]}</span>`;
+                    
+                    setTimeout(() => {
+                        if (sparkle.children.length > 30) sparkle.innerHTML = '';
+                    }, 3000);
+                }, i * 8);
+            }
+        }
+
+        // Add CSS animation for falling confetti
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fall {
+                to {
+                    transform: translateY(800px) rotate(720deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize everything
+        function init() {
+            createStickers();
+            createFilters();
+            startCamera();
+            
+            // Keyboard shortcut
+            document.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    startCapture();
+                }
+            });
+            
+            // Demo photos
+            setTimeout(() => {
+                photos = [
+                    "https://picsum.photos/id/1015/800/600",
+                    "https://picsum.photos/id/237/800/600",
+                    "https://picsum.photos/id/1005/800/600"
+                ];
+                updateGallery();
+            }, 1200);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
